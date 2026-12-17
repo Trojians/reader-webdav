@@ -5,7 +5,13 @@ services:
     ports:
       - "5803:8080"
     volumes:
-      - /root/reader/storage:/storage
-      - /root/reader/logs:/logs
-    env_file: .env
+      - storage:/storage
+      - logs:/logs
+    env_file:
+      - path: .env
+        required: false
     restart: unless-stopped
+
+volumes:
+  storage:
+  logs:
