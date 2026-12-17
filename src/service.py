@@ -12,7 +12,7 @@ CHAPTER_RE=re.compile(r"^\s*(?:(?:\u7b2c\s*)?(?:[0-9\u96f6\u4e00\u4e8c\u4e09\u56
 AD_RE=re.compile(r"(?i)(\u672c\u7ae0\u672a\u5b8c|\u8bf7\u6536\u85cf|\u624b\u673a\u7528\u6237\u8bf7\u6d4f\u89c8|\u6700\u65b0\u7f51\u5740|https?://|www\.)")
 HOP_HEADERS={"connection","keep-alive","proxy-authenticate","proxy-authorization","te","trailer","transfer-encoding","upgrade"}
 # Chapter pattern copied from an existing Reader loc_book bookshelf entry.
-LOC_BOOK_TOC_REGEX=r"(?<=[\u3000\\s])(?:序章|序言|卷首语|扉页|楔子|正文(?!完|结)|终章|后记|尾声|番外|第?\\s{0,4}[\\d〇零一二两三四五六七八九十百千万壹贰叁肆伍陆柒捌玖拾佰仟]+?\\s{0,4}(?:章|节(?!课)|卷|集(?![合和])|部(?![分赛游])|篇(?!张))).{0,30}$"
+LOC_BOOK_TOC_REGEX=r"(?<=["+"\u3000"+r"\s])(?:序章|序言|卷首语|扉页|楔子|正文(?!完|结)|终章|后记|尾声|番外|第?\s{0,4}[\d〇零一二两三四五六七八九十百千万壹贰叁肆伍陆柒捌玖拾佰仟]+?\s{0,4}(?:章|节(?!课)|卷|集(?![合和])|部(?![分赛游])|篇(?!张))).{0,30}$"
 LOC_BOOK_FIELDS={"canUpdate","cbz","charset","coverUrl","customCoverUrl","customIntro","customTag","displayCover","displayIntro","durChapterIndex","durChapterPos","durChapterTime","durChapterTitle","group","intro","isInShelf","kind","lastCheckCount","lastCheckError","lastCheckTime","latestChapterTime","latestChapterTitle","localEpub","localPdf","name","order","origin","originName","originOrder","pdf","readConfig","splitLongChapter","tocUrl","totalChapterNum","type","useReplaceRule","variable","wordCount","author","bookUrl"}
 
 @dataclass
@@ -235,7 +235,16 @@ def _book_identity(filename):
     return stem.strip(" \u300a\u300b\u300e\u300f ") or "untitled","佚名"
 
 class ReaderLibrary:
-    def __init__(self,storage):self.storage=storage; self.path=storage/"data"/"default"/"bookshelf.json"; self.lock=threading.RLock()
+    def __init__(self,storage):self.storage=storage; self.path=storage/"data"/"default"/"bookshelf.json"; self.lock=threading.RLock(); self._repair_toc()
+    def _repair_toc(self):
+        try:books=self.load()
+        except Exception:return
+        changed=False
+        for b in books:
+            toc=b.get("tocUrl") or ""
+            fixed=toc.replace("\\u3000","\u3000").replace("\\\\","\\")
+            if fixed!=toc:b["tocUrl"]=fixed;changed=True
+        if changed:self._write(books)
     def load(self):
         if not self.path.exists():return []
         value=json.loads(self.path.read_text(encoding="utf-8")); return value if isinstance(value,list) else []
