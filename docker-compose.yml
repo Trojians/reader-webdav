@@ -3,7 +3,7 @@ services:
     image: reader-webdav:latest
     build: .
     ports:
-      - "5803:8080"
+      - "8080:8080"
     volumes:
       - storage:/storage
       - logs:/logs

@@ -1,4 +1,4 @@
-FROM hectorqin/reader:latest AS reader-base
+FROM liangnianzhi/reader.hectorqin:latest-20250525 AS reader-base
 FROM eclipse-temurin:8-jre-jammy
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends python3 ca-certificates && rm -rf /var/lib/apt/lists/*
