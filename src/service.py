@@ -429,7 +429,7 @@ def _forward_headers(headers,preserve_upgrade=False):
 class App(http.server.ThreadingHTTPServer):allow_reuse_address=True
 def _inject_html(body,content_type):
     if "text/html" not in content_type.lower() or b"/webdav-import/" in body:return body
-    text=body.decode("utf-8",errors="replace"); button='<a href="/webdav-import/" style="position:fixed;right:18px;bottom:18px;z-index:2147483647;background:#1769aa;color:white;padding:12px 16px;border-radius:8px;text-decoration:none;font:600 14px system-ui">WebDAV 导入</a>'; at=text.lower().rfind("</body>"); text=text[:at]+button+text[at:] if at>=0 else text+button; return text.encode()
+    text=body.decode("utf-8",errors="replace"); button='<a id="webdav-import-btn" href="/webdav-import/" style="position:fixed;right:18px;bottom:18px;z-index:2147483647;background:#1769aa;color:white;padding:12px 16px;border-radius:8px;text-decoration:none;font:600 14px system-ui">WebDAV 导入</a><script>(function(){function t(){var b=document.getElementById("webdav-import-btn");if(!b)return;var h=(location.hash||"").toLowerCase();b.style.display=(h.indexOf("book")>=0||h.indexOf("chapter")>=0||h.indexOf("read")>=0)?"none":"";}window.addEventListener("hashchange",t);setInterval(t,500);t();})();</script>'; at=text.lower().rfind("</body>"); text=text[:at]+button+text[at:] if at>=0 else text+button; return text.encode()
 
 def create_app(config=None):
     config=config or AppConfig()
