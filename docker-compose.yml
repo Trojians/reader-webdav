@@ -1,0 +1,11 @@
+services:
+  reader-webdav:
+    image: reader-webdav:latest
+    build: .
+    ports:
+      - "5803:8080"
+    volumes:
+      - /root/reader/storage:/storage
+      - /root/reader/logs:/logs
+    env_file: .env
+    restart: unless-stopped

@@ -1,0 +1,14 @@
+.env
+storage/
+*.sqlite3
+__pycache__/
+.pytest_cache/
+.imports/
+*.log
+codex-result*.txt
+codex-done*.txt
+PROGRESS*.md
+
+TASK*.md
+*.ps1
+check*.ps1

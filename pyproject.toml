@@ -1,0 +1,9 @@
+[project]
+name = "reader-webdav"
+version = "0.2.0"
+description = "Reader legacy storage WebDAV importer and reverse proxy"
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
