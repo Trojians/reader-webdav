@@ -7,9 +7,6 @@ services:
     volumes:
       - storage:/storage
       - logs:/logs
-    env_file:
-      - path: .env
-        required: false
     restart: unless-stopped
 
 volumes:
